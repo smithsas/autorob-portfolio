@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forward Kinematics</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <div class="site-title">
+    <strong>Spencer Smith · AutoRob Portfolio</strong>
+    <span>EECS 367 · University of Michigan · Fall 2026</span>
+  </div>
+  <nav class="tabs">
+    <a href="../project3/" class="active" aria-current="page">Project 3: Forward Kinematics</a>
+  </nav>
+</header>
+<main>
+  <p class="eyebrow">Project 3</p>
+  <h1>Forward Kinematics: the Fetch robot waves</h1>
+  <p class="lede">My runtime reads a robot description (URDF), computes where every link of the robot is
+    from its joint angles, and a choreography of joint poses makes the robot rise, wave to the side and take a bow.</p>
+
+  <div class="video">
+    <video src="fetch_wave.mp4" controls playsinline preload="metadata"></video>
+  </div>
+  <p class="caption">The Fetch robot performing my <code>fetch_wave</code> choreography, drawn live from
+    <code>/xform_world</code> by my three.js viewer.</p>
+
+  <h2>The robot</h2>
+  <p>Fetch is a mobile manipulator: a wheeled base, a torso that lifts up and down, a pan/tilt head, and a
+    seven-joint arm with a gripper. My runtime loads its URDF without any changes. It parses every link and
+    joint, checks that the description forms a single valid tree, and then computes each link's pose in the
+    world by walking the tree from the root, composing each joint's fixed origin with its motion (a rotation
+    about the joint axis for revolute joints, a slide along it for the prismatic torso).</p>
+
+  <h2>The choreography</h2>
+  <p>The choreography is a finite state machine: each state is a target pose for eight joints, and when
+    every joint arrives within 0.02 of its target the machine fires its <code>next</code> transition.
+    The joint state publisher moves the joints toward each target at a limited speed, so the motion
+    between poses is smooth. Because every joint moves at once, a direct move from the wave back to the tuck
+    would swing the arm through the base, so I added in-between poses and checked the whole path with my own
+    forward kinematics. The loop is:</p>
+  <div class="wrap">
+  <table>
+    <tr><th>State</th><th>What the robot does</th></tr>
+    <tr><td><code>home</code></td><td>Arm in Fetch's standard tuck, folded in front of the body; torso down, head level.</td></tr>
+    <tr><td><code>rise</code></td><td>Torso lifts 0.3 m and the head looks up slightly.</td></tr>
+    <tr><td><code>unfold</code></td><td>The upper arm lifts out level to the robot's left side, still folded, so it clears the base.</td></tr>
+    <tr><td><code>arm_out</code></td><td>The forearm straightens to point up, and the head turns to look at it.</td></tr>
+    <tr><td><code>wave_out</code> / <code>wave_in</code></td><td>The elbow and wrist swing the hand about 20 cm out and back in, twice, keeping the arm well clear of the head.</td></tr>
+    <tr><td><code>bow</code></td><td>Torso drops, the head nods down and the arm sweeps out low to the side.</td></tr>
+    <tr><td><code>fold</code> / <code>tuck</code></td><td>With the torso raised again, the arm folds at the side and then tucks in front of the body, so it never swings into the base. Then the torso lowers back to <code>home</code>.</td></tr>
+  </table>
+  </div>
+
+  <h2>How I drew it</h2>
+  <p>No viewer is supplied, so I built one. A small Python script connects to my runtime as an ordinary
+    TCP/JSON client on port 9095, subscribes to <code>/xform_world</code>, <code>/joint_states</code> and
+    <code>/fsm/status</code>, and serves a web page. The page uses three.js: each link is a group whose matrix
+    is set directly from that link's 4×4 world transform every frame. The runtime publishes the matrices
+    column-major, which is exactly the layout <code>Matrix4.fromArray</code> reads, so the viewer does no
+    kinematics of its own; everything on screen comes from my forward kinematics.</p>
+  <p>Fetch's URDF describes its body with mesh files that aren't part of the course kit, so each link is drawn
+    as a colored ball at its frame, and every joint as a shaded bone from its parent link to its child. The
+    result is a skeleton of the robot that shows exactly where each link is. The page also has joint sliders,
+    buttons to load, start and stop a choreography, and a key that hides the panel for recording.</p>
+
+  <p class="credit">Fetch robot description © Fetch Robotics, Inc., CC BY-NC-SA 4.0.</p>
+</main>
+</body>
+</html>
