@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Arm</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <div class="site-title">
+    <strong>Spencer Smith · AutoRob Portfolio</strong>
+    <span>EECS 367 · University of Michigan · Fall 2026</span>
+  </div>
+  <nav class="tabs">
+    <a href="../project3/">Project 3: Forward Kinematics</a>
+    <a href="../project6/">Project 6: Path Planning</a>
+    <a href="../project6-arm/" class="active" aria-current="page">Project 6: Robot Arm</a>
+  </nav>
+</header>
+<main>
+  <p class="eyebrow">Project 6</p>
+  <h1>Robot Arm: my state machine runs a real RX200</h1>
+  <p class="lede">My runtime drives a Trossen RX200 arm over USB: my finite state machine sends each pose and
+    waits for the real joints to arrive before the next one. The first video is a dance routine; in the
+    second the arm picks up a bottle from a spot I taught it by hand and sets it down on the other side.</p>
+
+  <div class="videos">
+    <div class="video tall">
+      <video src="arm_dance.mp4" controls playsinline preload="metadata"></video>
+    </div>
+    <div class="video tall">
+      <video src="arm_pick_place.mp4" controls playsinline preload="metadata"></video>
+    </div>
+  </div>
+</main>
+</body>
+</html>
