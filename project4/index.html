@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inverse Kinematics</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <div class="site-title">
+    <strong>Spencer Smith · AutoRob Portfolio</strong>
+    <span>EECS 367 · University of Michigan · Fall 2026</span>
+  </div>
+  <nav class="tabs">
+    <a href="../">Home</a>
+    <a href="../project1/">Project 1: Path Planning</a>
+    <a href="../project2/">Project 2: Pendularm</a>
+    <a href="../project3/">Project 3: Forward Kinematics</a>
+    <a href="../project4/" class="active" aria-current="page">Project 4: Inverse Kinematics</a>
+    <a href="../project6-arm/">RX200 Arm</a>
+  </nav>
+</header>
+<main>
+  <p class="eyebrow">Project 4</p>
+  <h1>Inverse Kinematics: the hand follows a target</h1>
+  <p class="lede">Forward kinematics answers where the hand is for given joint angles. This project answers the
+    opposite question: which joint angles put the hand where I want it?</p>
+
+  <div class="video">
+    <video src="ik_follow.webm" controls playsinline muted loop preload="metadata"></video>
+  </div>
+  <p class="caption">My solver moving a four-joint arm. The red ball with arrows is the target; each time it
+    jumps, the arm takes repeated solver steps until the position error on the right falls below a
+    millimetre.</p>
+
+  <h2>The Jacobian</h2>
+  <p>For most arms there is no formula for the answer, so the solver walks toward it. The tool is the
+    Jacobian, which says how the hand moves when each joint moves a little. For a rotating joint that is the
+    joint's axis crossed with the arm from the joint to the hand; for a sliding joint it is the axis itself.
+    I build it for any chain of any robot description, from the same forward kinematics as Project 3.</p>
+
+  <h2>The solver</h2>
+  <p>Each step measures the error between the hand and the target and turns it into a small change of the
+    joints. I implemented two ways to do that. The Jacobian transpose is simple and always stable, but slow
+    near the target. The damped pseudoinverse heads almost straight for the target and takes far fewer steps;
+    the damping keeps it from throwing the joints around when the arm is nearly straight and the problem
+    becomes ill-conditioned.</p>
+  <p>The solver can match position alone or position and orientation together, keeps every joint inside its
+    limits, and stops when the error is within tolerance or it runs out of steps. It reports honestly when a
+    target cannot be reached instead of returning a pose that misses.</p>
+</main>
+</body>
+</html>

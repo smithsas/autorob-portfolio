@@ -4,11 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AutoRob Portfolio</title>
-<!-- the portfolio opens on the latest project -->
-<meta http-equiv="refresh" content="0; url=project6/">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main><p><a href="project6/">Go to Project 6: Path Planning</a></p></main>
+<header class="site">
+  <div class="site-title">
+    <strong>Spencer Smith · AutoRob Portfolio</strong>
+    <span>EECS 367 · University of Michigan · Fall 2026</span>
+  </div>
+  <nav class="tabs">
+    <a href="" class="active" aria-current="page">Home</a>
+    <a href="project1/">Project 1: Path Planning</a>
+    <a href="project2/">Project 2: Pendularm</a>
+    <a href="project3/">Project 3: Forward Kinematics</a>
+    <a href="project4/">Project 4: Inverse Kinematics</a>
+    <a href="project6-arm/">RX200 Arm</a>
+  </nav>
+</header>
+<main>
+  <p class="eyebrow">Portfolio</p>
+  <h1>Robot software I built from the ground up</h1>
+  <p class="lede">Over one semester I wrote a small robot operating system and the planning, dynamics and
+    kinematics that run on it, then drove two real robots with it: an MBot Omni and a Trossen RX200 arm.</p>
+
+  <h2>What runs underneath</h2>
+  <p>Every project runs on the same runtime, which I wrote in Python using only the standard library. Nodes
+    exchange JSON messages through a gateway on a TCP port, with topics to publish and subscribe to and
+    services to call, in the style of ROS. The planner, the arm simulator, the kinematics and the viewers are
+    all ordinary nodes or clients of that gateway, so the code that runs in simulation is the same code that
+    talks to the real robots.</p>
+
+  <h2>The projects</h2>
+  <div class="cards">
+    <a class="card" href="project1/"><span>Project 1</span><strong>Path Planning</strong>
+      <p>A heap and an A* planner that drives a real MBot Omni around a wall.</p></a>
+    <a class="card" href="project2/"><span>Project 2</span><strong>Pendularm</strong>
+      <p>A simulated arm: its equations of motion, four integrators and PID control.</p></a>
+    <a class="card" href="project3/"><span>Project 3</span><strong>Forward Kinematics</strong>
+      <p>Any robot description in, every link's pose out. The Fetch robot waves.</p></a>
+    <a class="card" href="project4/"><span>Project 4</span><strong>Inverse Kinematics</strong>
+      <p>A Jacobian solver that moves an arm's hand to a target.</p></a>
+    <a class="card" href="project6-arm/"><span>On a real robot</span><strong>RX200 Arm</strong>
+      <p>My state machine and kinematics run a real arm: a dance and a pick-and-place.</p></a>
+  </div>
+</main>
 </body>
 </html>

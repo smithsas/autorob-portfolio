@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Path Planning</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <div class="site-title">
+    <strong>Spencer Smith · AutoRob Portfolio</strong>
+    <span>EECS 367 · University of Michigan · Fall 2026</span>
+  </div>
+  <nav class="tabs">
+    <a href="../">Home</a>
+    <a href="../project1/" class="active" aria-current="page">Project 1: Path Planning</a>
+    <a href="../project2/">Project 2: Pendularm</a>
+    <a href="../project3/">Project 3: Forward Kinematics</a>
+    <a href="../project4/">Project 4: Inverse Kinematics</a>
+    <a href="../project6-arm/">RX200 Arm</a>
+  </nav>
+</header>
+<main>
+  <p class="eyebrow">Project 1</p>
+  <h1>Path Planning: my A* drives an MBot around a wall</h1>
+  <p class="lede">My planner finds the shortest route across a map, and my runtime sends that route to a real
+    MBot Omni, which drives it.</p>
+
+  <div class="video tall">
+    <video src="mbot_astar.mp4" controls playsinline muted loop preload="metadata"></video>
+  </div>
+  <p class="caption">A real MBot Omni following a path from my A* planner. The laptop shows my viewer drawing
+    the robot's own lidar map and the robot moving on it.</p>
+
+  <h2>The planner</h2>
+  <p>The map is an occupancy grid: each cell is free, blocked or unknown. A* searches it cell by cell, moving
+    up, down, left or right at a cost of one per move. It always expands the cell with the smallest
+    <code>f = g + h</code>, where <code>g</code> is the number of moves taken so far and <code>h</code> is the
+    Manhattan distance left to the goal. That estimate never overshoots the true distance, so the first time
+    the goal is reached the path is a shortest one. Unknown cells count as blocked, so the robot never plans
+    through space it has not seen.</p>
+  <p>The frontier is ordered with a binary min-heap that I wrote first: sift-down, heapify, pop-min and heap
+    sort, exposed as services of their own so they can be tested alone.</p>
+
+  <div class="video">
+    <video src="astar_sim.webm" controls playsinline muted loop preload="metadata"></video>
+  </div>
+  <p class="caption">The planner in simulation. I draw walls and move the goal, and the blue line is the path my
+    runtime returns each time. The small numbers are a separate breadth-first check of the true distance to
+    every cell, which the path has to match.</p>
+
+  <h2>On the real robot</h2>
+  <p>The MBot builds its map with its lidar and reports where it is. I extended my runtime with a bridge that
+    reads that map and pose over the robot's network interface, converts them into the same messages my
+    planner already understood, and sends the planned path back for the robot to drive. The planner did not
+    change: the map just came from a real room instead of a file. The hard part was the driving. The robot
+    did not follow a whole path with several turns reliably, so I send it one straight leg at a time and wait
+    for the robot to arrive before sending the next.</p>
+</main>
+</body>
+</html>

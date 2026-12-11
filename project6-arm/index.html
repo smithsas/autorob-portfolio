@@ -13,17 +13,20 @@
     <span>EECS 367 · University of Michigan · Fall 2026</span>
   </div>
   <nav class="tabs">
+    <a href="../">Home</a>
+    <a href="../project1/">Project 1: Path Planning</a>
+    <a href="../project2/">Project 2: Pendularm</a>
     <a href="../project3/">Project 3: Forward Kinematics</a>
-    <a href="../project6/">Project 6: Path Planning</a>
-    <a href="../project6-arm/" class="active" aria-current="page">Project 6: Robot Arm</a>
+    <a href="../project4/">Project 4: Inverse Kinematics</a>
+    <a href="../project6-arm/" class="active" aria-current="page">RX200 Arm</a>
   </nav>
 </header>
 <main>
-  <p class="eyebrow">Project 6</p>
-  <h1>Robot Arm: my state machine runs a real RX200</h1>
-  <p class="lede">My runtime drives a Trossen RX200 arm over USB: my finite state machine sends each pose and
-    waits for the real joints to arrive before the next one. The first video is a dance routine; in the
-    second the arm picks up a bottle from a spot I taught it by hand and sets it down on the other side.</p>
+  <p class="eyebrow">Project 3 on a real robot</p>
+  <h1>Robot Arm: my kinematics and state machine run a real RX200</h1>
+  <p class="lede">The same Project 3 code that made the simulated Fetch wave drives a real Trossen RX200 arm.
+    The first video is a dance routine; in the second the arm picks up a bottle and sets it down on the other
+    side.</p>
 
   <div class="videos">
     <div class="video tall">
@@ -33,6 +36,29 @@
       <video src="arm_pick_place.mp4" controls playsinline preload="metadata"></video>
     </div>
   </div>
+  <p class="caption">Left: a dance routine. Right: pick-and-place from a spot I taught the arm by moving it
+    there by hand.</p>
+
+  <h2>What is running</h2>
+  <p>Both routines are finite state machines from Project 3: each state is a target pose for the arm's joints,
+    and the machine moves on only when the real joints report that they have arrived. The joint angles come
+    back from the arm's own sensors as <code>/joint_states</code>, and my forward kinematics turns them into
+    the pose of every link, which is how my viewer draws the real arm live while it moves.</p>
+  <p>To reach the real hardware I wrote a small driver that speaks the servos' serial protocol over USB, so
+    the arm appears to my runtime as just another source of joint states and another place to send joint
+    targets. Nothing in the state machine or the kinematics had to change.</p>
+
+  <h2>Pick-and-place</h2>
+  <p>I held the arm at the bottle and recorded that pose. From it the routine works out the rest with the
+    arm's geometry: approach from the side so the gripper does not knock the bottle over, slide forward, wait
+    until the arm has settled, close, lift, turn to the mirrored spot on the other side, lower and release.</p>
+
+  <h2>What the real arm taught me</h2>
+  <p>Simulation forgives things hardware does not. The servos on this arm are weak, and they shut down when
+    asked to hold the forearm far out or to push against the arm's rest. I had to choose poses that keep the
+    load low, slow the moves down, and restart a servo that had tripped. The gripper closed too early until I
+    made the routine wait for the arm to settle instead of trusting the first reading that looked close
+    enough.</p>
 </main>
 </body>
 </html>

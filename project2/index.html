@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendularm</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <div class="site-title">
+    <strong>Spencer Smith · AutoRob Portfolio</strong>
+    <span>EECS 367 · University of Michigan · Fall 2026</span>
+  </div>
+  <nav class="tabs">
+    <a href="../">Home</a>
+    <a href="../project1/">Project 1: Path Planning</a>
+    <a href="../project2/" class="active" aria-current="page">Project 2: Pendularm</a>
+    <a href="../project3/">Project 3: Forward Kinematics</a>
+    <a href="../project4/">Project 4: Inverse Kinematics</a>
+    <a href="../project6-arm/">RX200 Arm</a>
+  </nav>
+</header>
+<main>
+  <p class="eyebrow">Project 2</p>
+  <h1>Pendularm: simulating and controlling an arm</h1>
+  <p class="lede">A two-link arm that swings under gravity like a double pendulum, simulated from its equations
+    of motion, then held and steered by a PID controller on each joint.</p>
+
+  <div class="video">
+    <video src="pendularm.webm" controls playsinline muted loop preload="metadata"></video>
+  </div>
+  <p class="caption">My simulator, drawn live from <code>/joint_states</code>. First the controller is off and
+    the arm falls and swings freely. Then it is switched on, and each click sends a target (the red circle)
+    that the hand moves to and holds.</p>
+
+  <h2>The physics</h2>
+  <p>The arm is a chain of uniform rods. I derived its equations of motion with Lagrangian mechanics, which
+    gives a mass matrix, the velocity terms that make one link fling the other, and gravity. Each tick the
+    simulator solves those equations for the joint accelerations and steps the state forward in time.</p>
+  <p>How it steps matters. I implemented four integrators, Euler, midpoint, velocity Verlet and fourth-order
+    Runge-Kutta, and the simulator can switch between them while running. Euler gains energy and the swing
+    grows until it is useless; Runge-Kutta stays accurate at the same timestep.</p>
+
+  <h2>The control</h2>
+  <p>Each joint has its own PID controller that turns the error between the wanted and the measured angle into
+    a motor torque. The proportional term pulls toward the target, the derivative term damps the swing, and the
+    integral term removes the sag that gravity would otherwise leave.</p>
+  <p>To aim the hand at a point, closed-form inverse kinematics for the planar arm turns the clicked position
+    into joint angles. A goal node feeds those to the controller, reports how far the hand still is, and
+    declares the goal reached only after the hand has stayed inside a small tolerance for a set time.</p>
+</main>
+</body>
+</html>
